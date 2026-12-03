@@ -1,0 +1,736 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Past Perfect Adventure 🕰️</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Tahoma, sans-serif; }
+  body {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    min-height: 100vh;
+    padding: 20px;
+    color: #2d3748;
+  }
+  .container { max-width: 1100px; margin: 0 auto; }
+  .screen { display: none; animation: fadeIn 0.4s ease; }
+  .screen.active { display: block; }
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .main-title {
+    text-align: center;
+    color: white;
+    font-size: 2.8rem;
+    margin-bottom: 10px;
+    text-shadow: 2px 2px 8px rgba(0,0,0,0.3);
+    font-weight: bold;
+  }
+  .main-subtitle {
+    text-align: center;
+    color: #f0e6ff;
+    font-size: 1.3rem;
+    margin-bottom: 40px;
+  }
+  .tiles {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 20px;
+  }
+  .tile {
+    background: white;
+    border-radius: 20px;
+    padding: 30px 25px;
+    cursor: pointer;
+    transition: all 0.3s;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+    border: 4px solid transparent;
+    text-align: center;
+  }
+  .tile:hover {
+    transform: translateY(-8px) scale(1.03);
+    box-shadow: 0 15px 40px rgba(0,0,0,0.3);
+    border-color: #ffd700;
+  }
+  .tile-icon { font-size: 3.5rem; margin-bottom: 15px; }
+  .tile-title { font-size: 1.5rem; font-weight: bold; color: #4a5568; margin-bottom: 8px; }
+  .tile-desc { font-size: 1rem; color: #718096; }
+  .tile-1 { background: linear-gradient(135deg, #ffd89b, #ff6b6b); }
+  .tile-2 { background: linear-gradient(135deg, #a8edea, #fed6e3); }
+  .tile-3 { background: linear-gradient(135deg, #d299c2, #fef9d7); }
+  .tile-4 { background: linear-gradient(135deg, #89f7fe, #66a6ff); }
+  .tile-5 { background: linear-gradient(135deg, #fbc2eb, #a6c1ee); }
+  .tile-6 { background: linear-gradient(135deg, #ffecd2, #fcb69f); }
+  .task-header {
+    background: white;
+    border-radius: 20px;
+    padding: 25px;
+    margin-bottom: 20px;
+    box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+    text-align: center;
+  }
+  .task-title { font-size: 2rem; color: #4a5568; margin-bottom: 10px; font-weight: bold; }
+  .task-instruction { font-size: 1.15rem; color: #718096; }
+  .task-body {
+    background: white;
+    border-radius: 20px;
+    padding: 30px;
+    box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+    min-height: 300px;
+  }
+  .sentence-counter {
+    text-align: center;
+    font-size: 1.2rem;
+    color: #667eea;
+    margin-bottom: 20px;
+    font-weight: bold;
+  }
+  .sentence-text {
+    font-size: 2rem;
+    text-align: center;
+    margin-bottom: 25px;
+    color: #2d3748;
+    line-height: 1.4;
+    padding: 20px;
+    background: #f7fafc;
+    border-radius: 15px;
+    font-weight: 600;
+  }
+  .words-area {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    justify-content: center;
+    margin-bottom: 25px;
+    min-height: 70px;
+    padding: 15px;
+    background: #f7fafc;
+    border-radius: 15px;
+  }
+  .word-btn {
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    color: white;
+    padding: 12px 20px;
+    border-radius: 12px;
+    font-size: 1.25rem;
+    cursor: pointer;
+    border: none;
+    transition: all 0.2s;
+    font-weight: 600;
+    box-shadow: 0 4px 10px rgba(102,126,234,0.4);
+  }
+  .word-btn:hover { transform: scale(1.08); }
+  .word-btn.used { opacity: 0.3; pointer-events: none; }
+  .answer-area {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    justify-content: center;
+    min-height: 80px;
+    padding: 15px;
+    background: #edf2f7;
+    border: 3px dashed #667eea;
+    border-radius: 15px;
+    margin-bottom: 20px;
+  }
+  .answer-area .word-btn { background: linear-gradient(135deg, #f093fb, #f5576c); }
+  .options-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    justify-content: center;
+    margin: 20px 0;
+  }
+  .option-btn {
+    background: white;
+    border: 3px solid #667eea;
+    color: #4a5568;
+    padding: 15px 25px;
+    border-radius: 15px;
+    font-size: 1.2rem;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-weight: 600;
+    flex: 1;
+    min-width: 150px;
+  }
+  .option-btn:hover { background: #667eea; color: white; transform: scale(1.05); }
+  .option-btn.correct { background: #48bb78; color: white; border-color: #48bb78; }
+  .option-btn.wrong { background: #f56565; color: white; border-color: #f56565; }
+  .answer-input {
+    width: 100%;
+    padding: 18px;
+    font-size: 1.3rem;
+    border: 3px solid #667eea;
+    border-radius: 15px;
+    margin-bottom: 15px;
+    font-family: inherit;
+  }
+  .answer-input:focus { outline: none; border-color: #764ba2; }
+  .btn {
+    padding: 14px 30px;
+    font-size: 1.2rem;
+    border: none;
+    border-radius: 15px;
+    cursor: pointer;
+    font-weight: bold;
+    transition: all 0.2s;
+    margin: 5px;
+  }
+  .btn-primary {
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    color: white;
+    box-shadow: 0 6px 15px rgba(102,126,234,0.4);
+  }
+  .btn-primary:hover { transform: translateY(-3px); box-shadow: 0 10px 20px rgba(102,126,234,0.5); }
+  .btn-back { background: #e2e8f0; color: #4a5568; }
+  .btn-back:hover { background: #cbd5e0; }
+  .btn-check {
+    background: linear-gradient(135deg, #48bb78, #38a169);
+    color: white;
+    box-shadow: 0 6px 15px rgba(72,187,120,0.4);
+  }
+  .controls {
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 25px;
+  }
+  .feedback {
+    text-align: center;
+    padding: 20px;
+    border-radius: 15px;
+    margin: 20px 0;
+    font-size: 1.3rem;
+    font-weight: bold;
+    display: none;
+    animation: pop 0.4s ease;
+  }
+  @keyframes pop {
+    0% { transform: scale(0.5); opacity: 0; }
+    100% { transform: scale(1); opacity: 1; }
+  }
+  .feedback.correct { background: #c6f6d5; color: #22543d; display: block; }
+  .feedback.wrong { background: #fed7d7; color: #742a2a; display: block; }
+  .correct-answer { margin-top: 10px; font-size: 1.2rem; color: #2d3748; font-weight: normal; }
+  .theory-tabs {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 15px;
+    margin-bottom: 25px;
+  }
+  .theory-tab {
+    padding: 25px 20px;
+    border-radius: 18px;
+    cursor: pointer;
+    text-align: center;
+    font-size: 1.4rem;
+    font-weight: bold;
+    color: white;
+    transition: all 0.3s;
+    box-shadow: 0 6px 18px rgba(0,0,0,0.2);
+    border: 4px solid transparent;
+  }
+  .theory-tab:hover { transform: translateY(-4px); }
+  .theory-tab.active { border-color: #fff; transform: translateY(-4px) scale(1.03); }
+  .tab-rule { background: linear-gradient(135deg, #ff9a9e, #fad0c4); }
+  .tab-structure { background: linear-gradient(135deg, #a1c4fd, #c2e9fb); color: #2d3748; }
+  .tab-examples { background: linear-gradient(135deg, #fbc2eb, #a6c1ee); }
+  .theory-tab-icon { font-size: 2.2rem; display: block; margin-bottom: 8px; }
+  .theory-panel {
+    display: none;
+    background: #f7fafc;
+    border-radius: 18px;
+    padding: 25px;
+    animation: fadeIn 0.4s ease;
+    border-left: 6px solid #667eea;
+  }
+  .theory-panel.open { display: block; }
+  .theory-panel h3 { color: #4a5568; font-size: 1.6rem; margin-bottom: 15px; }
+  .theory-panel p, .theory-panel li {
+    font-size: 1.2rem;
+    line-height: 1.7;
+    color: #2d3748;
+    margin-bottom: 10px;
+  }
+  .theory-panel ul { padding-left: 25px; margin-bottom: 15px; }
+  .formula {
+    background: #667eea;
+    color: white;
+    padding: 18px;
+    border-radius: 12px;
+    text-align: center;
+    font-size: 1.4rem;
+    font-weight: bold;
+    margin: 15px 0;
+  }
+  .formula.neg { background: #e53e3e; }
+  .formula.q { background: #38a169; }
+  .example {
+    background: #fff5e6;
+    padding: 14px 20px;
+    border-radius: 12px;
+    margin: 10px 0;
+    font-size: 1.2rem;
+    border-left: 4px solid #f6ad55;
+    line-height: 1.5;
+  }
+  .use-case {
+    background: white;
+    border-radius: 12px;
+    padding: 15px 20px;
+    margin: 12px 0;
+    box-shadow: 0 3px 10px rgba(0,0,0,0.08);
+  }
+  .use-case-title { font-weight: bold; color: #667eea; font-size: 1.25rem; margin-bottom: 8px; }
+  @media (max-width: 600px) {
+    .main-title { font-size: 2rem; }
+    .task-title { font-size: 1.5rem; }
+    .sentence-text { font-size: 1.5rem; padding: 15px; }
+    .word-btn, .option-btn { font-size: 1.05rem; padding: 10px 15px; }
+    .answer-input { font-size: 1.1rem; }
+    .theory-tab { font-size: 1.15rem; padding: 18px 15px; }
+    .theory-panel h3 { font-size: 1.35rem; }
+    .theory-panel p, .theory-panel li, .example { font-size: 1.05rem; }
+    .formula { font-size: 1.15rem; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <div id="menu" class="screen active">
+    <h1 class="main-title">🕰️ Past Perfect Adventure</h1>
+    <p class="main-subtitle">Choose a task and start your grammar journey!</p>
+    <div class="tiles">
+      <div class="tile tile-1" onclick="openTask(1)">
+        <div class="tile-icon">✅</div>
+        <div class="tile-title">Task 1</div>
+        <div class="tile-desc">Make affirmative sentences</div>
+      </div>
+      <div class="tile tile-2" onclick="openTask(2)">
+        <div class="tile-icon">❌</div>
+        <div class="tile-title">Task 2</div>
+        <div class="tile-desc">Make negative sentences</div>
+      </div>
+      <div class="tile tile-3" onclick="openTask(3)">
+        <div class="tile-icon">❓</div>
+        <div class="tile-title">Task 3</div>
+        <div class="tile-desc">Make questions</div>
+      </div>
+      <div class="tile tile-4" onclick="openTask(4)">
+        <div class="tile-icon">🎯</div>
+        <div class="tile-title">Task 4</div>
+        <div class="tile-desc">Choose the correct form</div>
+      </div>
+      <div class="tile tile-5" onclick="openTask(5)">
+        <div class="tile-icon">✍️</div>
+        <div class="tile-title">Task 5</div>
+        <div class="tile-desc">Write full sentences</div>
+      </div>
+      <div class="tile tile-6" onclick="openTask(6)">
+        <div class="tile-icon">📖</div>
+        <div class="tile-title">Theory</div>
+        <div class="tile-desc">Past Perfect rules & examples</div>
+      </div>
+    </div>
+  </div>
+  <div id="taskScreen" class="screen">
+    <div class="task-header">
+      <div class="task-title" id="taskTitle"></div>
+      <div class="task-instruction" id="taskInstruction"></div>
+    </div>
+    <div class="task-body" id="taskBody"></div>
+    <div class="controls">
+      <button class="btn btn-back" onclick="goBack()">← Back to Menu</button>
+      <button class="btn btn-primary" id="nextBtn" onclick="nextItem()">Next →</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const motivationalPhrases = [
+  "🌟 Brilliant! You're a grammar star!",
+  "🎉 Excellent work! Keep it up!",
+  "🔥 Fantastic! You're on fire!",
+  "👏 Well done! Perfect answer!",
+  "🏆 Amazing! You're a champion!",
+  "💪 Great job! Past Perfect is your friend!",
+  "✨ Wonderful! You nailed it!",
+  "🚀 Superb! Flying high!",
+  "🎯 Spot on! Right on target!",
+  "🌈 Perfect! You're making progress!",
+  "💎 Outstanding! Keep shining!",
+  "🎊 Terrific! You're a grammar genius!"
+];
+
+const task1 = [
+  { words: ["She","had","finished","her","homework","before","dinner"], answer: ["She","had","finished","her","homework","before","dinner"] },
+  { words: ["They","had","left","the","house","when","it","started","to","rain"], answer: ["They","had","left","the","house","when","it","started","to","rain"] },
+  { words: ["He","had","read","the","book","before","the","lesson"], answer: ["He","had","read","the","book","before","the","lesson"] },
+  { words: ["We","had","cooked","dinner","by","7","o'clock"], answer: ["We","had","cooked","dinner","by","7","o'clock"] },
+  { words: ["I","had","cleaned","my","room","before","mum","came"], answer: ["I","had","cleaned","my","room","before","mum","came"] },
+  { words: ["The","film","had","started","when","we","arrived"], answer: ["The","film","had","started","when","we","arrived"] },
+  { words: ["She","had","written","the","letter","before","noon"], answer: ["She","had","written","the","letter","before","noon"] },
+  { words: ["They","had","done","the","project","by","Friday"], answer: ["They","had","done","the","project","by","Friday"] },
+  { words: ["He","had","bought","a","new","car","before","summer"], answer: ["He","had","bought","a","new","car","before","summer"] },
+  { words: ["We","had","visited","Paris","before","2020"], answer: ["We","had","visited","Paris","before","2020"] }
+];
+
+const task2 = [
+  { words: ["She","had","not","finished","her","homework","before","dinner"], answer: ["She","had","not","finished","her","homework","before","dinner"] },
+  { words: ["They","had","not","left","the","house","when","it","started","to","rain"], answer: ["They","had","not","left","the","house","when","it","started","to","rain"] },
+  { words: ["He","had","not","read","the","book","before","the","lesson"], answer: ["He","had","not","read","the","book","before","the","lesson"] },
+  { words: ["We","had","not","cooked","dinner","by","7","o'clock"], answer: ["We","had","not","cooked","dinner","by","7","o'clock"] },
+  { words: ["I","had","not","cleaned","my","room","before","mum","came"], answer: ["I","had","not","cleaned","my","room","before","mum","came"] },
+  { words: ["The","film","had","not","started","when","we","arrived"], answer: ["The","film","had","not","started","when","we","arrived"] },
+  { words: ["She","had","not","written","the","letter","before","noon"], answer: ["She","had","not","written","the","letter","before","noon"] },
+  { words: ["They","had","not","done","the","project","by","Friday"], answer: ["They","had","not","done","the","project","by","Friday"] },
+  { words: ["He","had","not","bought","a","new","car","before","summer"], answer: ["He","had","not","bought","a","new","car","before","summer"] },
+  { words: ["We","had","not","visited","Paris","before","2020"], answer: ["We","had","not","visited","Paris","before","2020"] }
+];
+
+const task3 = [
+  { words: ["Had","she","finished","her","homework","before","dinner","?"], answer: ["Had","she","finished","her","homework","before","dinner","?"] },
+  { words: ["Had","they","left","the","house","when","it","started","to","rain","?"], answer: ["Had","they","left","the","house","when","it","started","to","rain","?"] },
+  { words: ["Had","he","read","the","book","before","the","lesson","?"], answer: ["Had","he","read","the","book","before","the","lesson","?"] },
+  { words: ["Had","we","cooked","dinner","by","7","o'clock","?"], answer: ["Had","we","cooked","dinner","by","7","o'clock","?"] },
+  { words: ["Had","you","cleaned","your","room","before","mum","came","?"], answer: ["Had","you","cleaned","your","room","before","mum","came","?"] },
+  { words: ["Had","the","film","started","when","we","arrived","?"], answer: ["Had","the","film","started","when","we","arrived","?"] },
+  { words: ["Had","she","written","the","letter","before","noon","?"], answer: ["Had","she","written","the","letter","before","noon","?"] },
+  { words: ["Had","they","done","the","project","by","Friday","?"], answer: ["Had","they","done","the","project","by","Friday","?"] },
+  { words: ["Had","he","bought","a","new","car","before","summer","?"], answer: ["Had","he","bought","a","new","car","before","summer","?"] },
+  { words: ["Had","we","visited","Paris","before","2020","?"], answer: ["Had","we","visited","Paris","before","2020","?"] }
+];
+
+const task4 = [
+  { sentence: "She ___ her work before I came.", options: ["had finished","has finished","finished"], correct: 0 },
+  { sentence: "They ___ when the bell rang.", options: ["had left","have left","left"], correct: 0 },
+  { sentence: "He ___ three books by Monday.", options: ["had read","has read","read"], correct: 0 },
+  { sentence: "We ___ dinner by 8 o'clock.", options: ["had cooked","have cooked","cooked"], correct: 0 },
+  { sentence: "I ___ my room before guests arrived.", options: ["had cleaned","has cleaned","cleaned"], correct: 0 },
+  { sentence: "The film ___ when we came.", options: ["had started","has started","started"], correct: 0 },
+  { sentence: "She ___ the letter before noon.", options: ["had written","has written","wrote"], correct: 0 },
+  { sentence: "They ___ the project by Friday.", options: ["had done","have done","did"], correct: 0 },
+  { sentence: "He ___ a new car before summer.", options: ["had bought","has bought","bought"], correct: 0 },
+  { sentence: "We ___ Paris before 2020.", options: ["had visited","has visited","visited"], correct: 0 }
+];
+
+// ИСПРАВЛЕННЫЙ Task 5: 3 утверд. + 3 отриц. + 1 общий вопрос + 3 специальных вопроса
+const task5 = [
+  { prompt: "She (finish) her homework before dinner.", answer: "She had finished her homework before dinner." },
+  { prompt: "We (cook) dinner by 7 o'clock.", answer: "We had cooked dinner by 7 o'clock." },
+  { prompt: "He (buy) a new car before summer.", answer: "He had bought a new car before summer." },
+  { prompt: "They (not/leave) when it started to rain.", answer: "They had not left when it started to rain." },
+  { prompt: "I (not/clean) my room before mum came.", answer: "I had not cleaned my room before mum came." },
+  { prompt: "We (not/visit) Paris before 2020.", answer: "We had not visited Paris before 2020." },
+  { prompt: "(they/do) the project by Friday?", answer: "Had they done the project by Friday?" },
+  { prompt: "(what/you/do) before I came?", answer: "What had you done before I came?" },
+  { prompt: "(where/she/go) before the party started?", answer: "Where had she gone before the party started?" },
+  { prompt: "(why/they/leave) before the film ended?", answer: "Why had they left before the film ended?" }
+];
+
+let currentTask = null;
+let currentIndex = 0;
+let userAnswer = [];
+
+function openTask(num) {
+  currentTask = num;
+  currentIndex = 0;
+  document.getElementById('menu').classList.remove('active');
+  document.getElementById('taskScreen').classList.add('active');
+  renderTask();
+}
+
+function goBack() {
+  document.getElementById('taskScreen').classList.remove('active');
+  document.getElementById('menu').classList.add('active');
+}
+
+function nextItem() {
+  if (currentTask === 6) return;
+  currentIndex++;
+  const data = getTaskData();
+  if (currentIndex >= data.length) { currentIndex = 0; }
+  renderTask();
+}
+
+function getTaskData() {
+  if (currentTask === 1) return task1;
+  if (currentTask === 2) return task2;
+  if (currentTask === 3) return task3;
+  if (currentTask === 4) return task4;
+  if (currentTask === 5) return task5;
+  return [];
+}
+
+function renderTask() {
+  const body = document.getElementById('taskBody');
+  const title = document.getElementById('taskTitle');
+  const instr = document.getElementById('taskInstruction');
+  const nextBtn = document.getElementById('nextBtn');
+  nextBtn.style.display = (currentTask === 6) ? 'none' : 'inline-block';
+
+  if (currentTask === 1) {
+    title.textContent = "Task 1: Affirmative Sentences";
+    instr.textContent = "Click the words in the correct order to build the sentence.";
+    renderWordTask(task1[currentIndex]);
+  } else if (currentTask === 2) {
+    title.textContent = "Task 2: Negative Sentences";
+    instr.textContent = "Click the words in the correct order to build the negative sentence.";
+    renderWordTask(task2[currentIndex]);
+  } else if (currentTask === 3) {
+    title.textContent = "Task 3: Questions";
+    instr.textContent = "Click the words in the correct order to build the question.";
+    renderWordTask(task3[currentIndex]);
+  } else if (currentTask === 4) {
+    title.textContent = "Task 4: Choose the Correct Form";
+    instr.textContent = "Select the correct Past Perfect form.";
+    renderChoiceTask(task4[currentIndex]);
+  } else if (currentTask === 5) {
+    title.textContent = "Task 5: Write Full Sentences";
+    instr.textContent = "Open the brackets and write the full sentence in Past Perfect.";
+    renderInputTask(task5[currentIndex]);
+  } else if (currentTask === 6) {
+    title.textContent = "📖 Theory: Past Perfect";
+    instr.textContent = "Click each card to open the section!";
+    renderTheory();
+  }
+}
+
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  if (JSON.stringify(a) === JSON.stringify(arr) && a.length > 1) {
+    [a[0], a[1]] = [a[1], a[0]];
+  }
+  return a;
+}
+
+function renderWordTask(item) {
+  userAnswer = [];
+  const body = document.getElementById('taskBody');
+  const shuffled = shuffle(item.words);
+  body.innerHTML = `
+    <div class="sentence-counter">Sentence ${currentIndex + 1} of ${getTaskData().length}</div>
+    <div class="answer-area" id="answerArea"></div>
+    <div class="words-area" id="wordsArea"></div>
+    <div style="text-align:center;">
+      <button class="btn btn-check" onclick="checkWordAnswer()">Check ✓</button>
+      <button class="btn btn-back" onclick="resetWords()">Reset 🔄</button>
+    </div>
+    <div class="feedback" id="feedback"></div>
+  `;
+  const wordsArea = document.getElementById('wordsArea');
+  shuffled.forEach((w, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'word-btn';
+    btn.textContent = w;
+    btn.dataset.word = w;
+    btn.dataset.index = i;
+    btn.onclick = () => moveToAnswer(btn);
+    wordsArea.appendChild(btn);
+  });
+}
+
+function moveToAnswer(btn) {
+  const answerArea = document.getElementById('answerArea');
+  const newBtn = document.createElement('button');
+  newBtn.className = 'word-btn';
+  newBtn.textContent = btn.dataset.word;
+  newBtn.dataset.word = btn.dataset.word;
+  newBtn.onclick = () => moveToWords(newBtn);
+  answerArea.appendChild(newBtn);
+  btn.classList.add('used');
+  document.getElementById('feedback').className = 'feedback';
+  document.getElementById('feedback').innerHTML = '';
+}
+
+function moveToWords(btn) {
+  const wordsArea = document.getElementById('wordsArea');
+  const original = Array.from(wordsArea.children).find(b => b.dataset.word === btn.dataset.word && b.classList.contains('used'));
+  if (original) original.classList.remove('used');
+  btn.remove();
+  document.getElementById('feedback').className = 'feedback';
+  document.getElementById('feedback').innerHTML = '';
+}
+
+function resetWords() { renderWordTask(getTaskData()[currentIndex]); }
+
+function checkWordAnswer() {
+  const answerArea = document.getElementById('answerArea');
+  const buttons = Array.from(answerArea.querySelectorAll('.word-btn'));
+  const userAns = buttons.map(b => b.dataset.word);
+  const correct = getTaskData()[currentIndex].answer;
+  const fb = document.getElementById('feedback');
+  if (userAns.length === 0) {
+    fb.className = 'feedback wrong';
+    fb.innerHTML = "⚠️ Please build the sentence first!";
+    return;
+  }
+  if (JSON.stringify(userAns) === JSON.stringify(correct)) {
+    const phrase = motivationalPhrases[Math.floor(Math.random() * motivationalPhrases.length)];
+    fb.className = 'feedback correct';
+    fb.innerHTML = phrase;
+  } else {
+    fb.className = 'feedback wrong';
+    fb.innerHTML = `Not quite right. The correct answer is:<div class="correct-answer">${correct.join(' ')}</div>`;
+  }
+}
+
+function renderChoiceTask(item) {
+  const body = document.getElementById('taskBody');
+  body.innerHTML = `
+    <div class="sentence-counter">Sentence ${currentIndex + 1} of ${task4.length}</div>
+    <div class="sentence-text">${item.sentence}</div>
+    <div class="options-row" id="optionsRow"></div>
+    <div class="feedback" id="feedback"></div>
+  `;
+  const row = document.getElementById('optionsRow');
+  item.options.forEach((opt, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'option-btn';
+    btn.textContent = opt;
+    btn.onclick = () => checkChoice(btn, i, item.correct);
+    row.appendChild(btn);
+  });
+}
+
+function checkChoice(btn, chosen, correct) {
+  const buttons = document.querySelectorAll('#optionsRow .option-btn');
+  buttons.forEach(b => b.onclick = null);
+  const fb = document.getElementById('feedback');
+  if (chosen === correct) {
+    btn.classList.add('correct');
+    const phrase = motivationalPhrases[Math.floor(Math.random() * motivationalPhrases.length)];
+    fb.className = 'feedback correct';
+    fb.innerHTML = phrase;
+  } else {
+    btn.classList.add('wrong');
+    buttons[correct].classList.add('correct');
+    fb.className = 'feedback wrong';
+    fb.innerHTML = `Not quite. The correct answer is: <strong>${task4[currentIndex].options[correct]}</strong>`;
+  }
+}
+
+function renderInputTask(item) {
+  const body = document.getElementById('taskBody');
+  body.innerHTML = `
+    <div class="sentence-counter">Sentence ${currentIndex + 1} of ${task5.length}</div>
+    <div class="sentence-text">${item.prompt}</div>
+    <input type="text" class="answer-input" id="userInput" placeholder="Type your full sentence here..." autocomplete="off">
+    <div style="text-align:center;">
+      <button class="btn btn-check" onclick="checkInput()">Check ✓</button>
+    </div>
+    <div class="feedback" id="feedback"></div>
+  `;
+  const input = document.getElementById('userInput');
+  input.focus();
+  input.addEventListener('keypress', e => { if (e.key === 'Enter') checkInput(); });
+}
+
+function normalize(s) {
+  return s.trim().toLowerCase().replace(/\s+/g, ' ').replace(/\s+([.,!?])/g, '$1');
+}
+
+function checkInput() {
+  const input = document.getElementById('userInput');
+  const fb = document.getElementById('feedback');
+  const user = normalize(input.value);
+  const correct = normalize(task5[currentIndex].answer);
+  if (!input.value.trim()) {
+    fb.className = 'feedback wrong';
+    fb.innerHTML = "⚠️ Please type your answer!";
+    return;
+  }
+  if (user === correct) {
+    const phrase = motivationalPhrases[Math.floor(Math.random() * motivationalPhrases.length)];
+    fb.className = 'feedback correct';
+    fb.innerHTML = phrase;
+  } else {
+    fb.className = 'feedback wrong';
+    fb.innerHTML = `Not quite right. The correct answer is:<div class="correct-answer">${task5[currentIndex].answer}</div>`;
+  }
+}
+
+function toggleTheoryPanel(panelId, tabEl) {
+  const panel = document.getElementById(panelId);
+  const isOpen = panel.classList.contains('open');
+  if (isOpen) { panel.classList.remove('open'); tabEl.classList.remove('active'); }
+  else { panel.classList.add('open'); tabEl.classList.add('active'); }
+}
+
+function renderTheory() {
+  const body = document.getElementById('taskBody');
+  body.innerHTML = `
+    <div class="theory-tabs">
+      <div class="theory-tab tab-rule" onclick="toggleTheoryPanel('panelRule', this)">
+        <span class="theory-tab-icon">📘</span> Rule
+      </div>
+      <div class="theory-tab tab-structure" onclick="toggleTheoryPanel('panelStructure', this)">
+        <span class="theory-tab-icon">🧩</span> Structure
+      </div>
+      <div class="theory-tab tab-examples" onclick="toggleTheoryPanel('panelExamples', this)">
+        <span class="theory-tab-icon">💬</span> Examples
+      </div>
+    </div>
+    <div class="theory-panel" id="panelRule">
+      <h3>📘 When do we use Past Perfect?</h3>
+      <p>Past Perfect — это время <strong>«пред-прошлого»</strong>. Мы используем его, когда в прошлом было <strong>два действия</strong>, и одно произошло <strong>раньше другого</strong>.</p>
+      <div class="use-case">
+        <div class="use-case-title">1️⃣ Action before another action in the past</div>
+        <p><strong>Маркеры:</strong> <em>before, after, when, by the time, as soon as</em></p>
+        <div class="example">When I <strong>came</strong> home, my brother <strong>had already eaten</strong> all the pizza. 🍕</div>
+      </div>
+      <div class="use-case">
+        <div class="use-case-title">2️⃣ Action completed by a moment in the past</div>
+        <p><strong>Маркеры:</strong> <em>by, by the time, by 5 o'clock, by Friday, by yesterday</em></p>
+        <div class="example">By 10 p.m. I <strong>had finished</strong> the new game level. 🎮</div>
+      </div>
+      <div class="use-case">
+        <div class="use-case-title">3️⃣ Experience before a moment in the past</div>
+        <p><strong>Маркеры:</strong> <em>never, ever, already, just</em></p>
+        <div class="example">She <strong>had never tried</strong> sushi before her birthday party. 🍣</div>
+      </div>
+      <div class="use-case">
+        <div class="use-case-title">4️⃣ Reason / cause in the past</div>
+        <p><strong>Маркеры:</strong> <em>because, so</em></p>
+        <div class="example">I was tired because I <strong>had watched</strong> three episodes of the series at night. 📺</div>
+      </div>
+    </div>
+    <div class="theory-panel" id="panelStructure">
+      <h3>🧩 How do we form Past Perfect?</h3>
+      <p>Нам нужны только два элемента: вспомогательный глагол <strong>had</strong> и третья форма глагола (<strong>V3</strong>).</p>
+      <p style="margin-top:20px;"><strong>✅ Affirmative (+):</strong></p>
+      <div class="formula">Subject + had + V3</div>
+      <div class="example">She <strong>had finished</strong> her homework before dinner.</div>
+      <p style="margin-top:20px;"><strong>❌ Negative (−):</strong></p>
+      <div class="formula neg">Subject + had not (hadn't) + V3</div>
+      <div class="example">They <strong>had not (hadn't) seen</strong> the new film before Friday.</div>
+      <p style="margin-top:20px;"><strong>❓ Question (?):</strong></p>
+      <div class="formula q">Had + subject + V3 ?</div>
+      <div class="example"><strong>Had</strong> you <strong>posted</strong> the story before I opened Instagram?</div>
+      <p style="margin-top:20px;"><strong>💡 Важно:</strong> форма <strong>had</strong> одинакова для всех лиц. Третья форма глагола — из таблицы неправильных глаголов или с окончанием <strong>-ed</strong>.</p>
+    </div>
+    <div class="theory-panel" id="panelExamples">
+      <h3>💬 Examples from teen life</h3>
+      <div class="example">🎮 I <strong>had finished</strong> the level before my mum called me for dinner.</div>
+      <div class="example">📺 She <strong>had watched</strong> all the seasons before the new one came out.</div>
+      <div class="example">📱 They <strong>had already posted</strong> the story when I opened Instagram.</div>
+      <div class="example">🍣 He <strong>had never tried</strong> sushi before his birthday party.</div>
+      <div class="example">📚 We <strong>had done</strong> the project by Friday, so we were free at the weekend.</div>
+      <div class="example">🎤 <strong>Had</strong> you <strong>listened</strong> to the new album before the concert?</div>
+      <div class="example">🔋 My phone <strong>had died</strong> before I could send the message.</div>
+      <div class="example">🎬 The film <strong>had started</strong> by the time we arrived at the cinema.</div>
+      <div class="example">🏃 He was out of breath because he <strong>had run</strong> 5 kilometres.</div>
+      <div class="example">❓ <strong>Had</strong> they <strong>left</strong> the house when it started to rain?</div>
+    </div>
+  `;
+}
+</script>
+</body>
+</html>
